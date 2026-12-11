@@ -7,38 +7,38 @@ comments: true
 
 ## Introduction
 
-DISCLAMER: This post was done in collaboration with Riccardo Ancarani. You can find his blog here: [https://riccardoancarani.github.io](https://riccardoancarani.github.io)
+DISCLAIMER: This post was done in collaboration with Riccardo Ancarani. You can find his blog here: [https://riccardoancarani.github.io](https://riccardoancarani.github.io)
 
-This post is the first of what - we hope - will be a long series of articles detailing some common flaws that can be found on modern EDR products. By no means this will be a complete reference, but will hopefully provide some practical tools to analyze these gargantuesque products and attempt to understand their functionalities from a black box perspective. 
+This post is the first of what—we hope— will be a long series of articles detailing some common flaws that can be found on modern EDR products. By no means will this be a complete reference, but it will hopefully provide some practical tools to analyze these gargantuan products and attempt to understand their functionalities from a black-box perspective. 
 
-These attacks were actually performed against one of the top tier product in the EDR space, we were fortunate enough that the vendor was keen on collaborating and providing us with a test-bed where we could perform our experiments in a safe and controlled manner. We believe that without this collaboration it wouldn’t have been possible to achieve the results we did, hopefully in the future EDRs will be more open to get tested by researchers. It goes without saying that the specific vendor we worked with was very keen on doing this collaboration and fixed all the issues we reported.
+These attacks were actually performed against one of the top-tier products in the EDR space. We were fortunate enough that the vendor was keen on collaborating and providing us with a test bed where we could perform our experiments in a safe and controlled manner. We believe that without this collaboration it wouldn’t have been possible to achieve the results we did. Hopefully, in the future EDRs will be more open to being tested by researchers. It goes without saying that the specific vendor we worked with was very keen on doing this collaboration and fixed all the issues we reported.
 
 Since our aim is not to name and shame and possibly avoid jail time, we will call this product STRANGETRINITY.
 
-The methodology we followed was partially based on pre-existing research, and it’s impossible not to mention the MDSec’s research on Cylance. To summarise, we gathered previous research and identified the various places within the operating system where EDRs had some presence, both from a configuration and detection perspective:
+The methodology we followed was partially based on pre-existing research, and it’s impossible not to mention MDSec’s research on Cylance. To summarize, we gathered previous research and identified the various places within the operating system where EDRs had some presence, both from a configuration and detection perspective:
 
 - Injected DLLs
-- Registry Keys
-- Network Communication
-- Install/Uninstall process
+- Registry keys
+- Network communication
+- Install/uninstall process
 - File quarantine 
 
-At the time of this research, we did not perform any kernel-based analysis as we did not have those skills yet. Note that this first part was technically performed in 2020, so bear in mind that in the past three years the evolution of both offensive and defensive technologies had an extremely fast advancement. it is therefore not guaranteed that this technique will work with actual (2023) modern EDRs.
-## The Vulnerability
+At the time of this research, we did not perform any kernel-based analysis as we did not have those skills yet. Note that this first part was technically performed in 2020, so bear in mind that in the past three years the evolution of both offensive and defensive technologies advanced extremely quickly. It is therefore not guaranteed that this technique will work with modern EDRs (2023).
+## The vulnerability
 This piece of research started from a simple hypothesis:
 
 If a process does not load the EDR hooking DLL in memory but other processes do, it must somehow be whitelisted.
-For those who are not familiar with the architecture of an EDR, at least in the past, most of them used to inject a DLL in most of the userland processes. This was done, amongst other things, to perform userland hooking. Hooking is the practice of diverting the flow of a normal API call to modify its functionality and was very popular for game cheat developers.
-EDRs leveraged API hooking to inspect the arguments of various APIs that could be abused by malware to perform things such as process injection. Our idea was simple, if a process does not have the DLL, it’s likely that it will not get inspected in the same way as a process who does.
+For those who are not familiar with the architecture of an EDR, at least in the past, most of them used to inject a DLL into most of the userland processes. This was done, among other things, to perform userland hooking. Hooking is the practice of diverting the flow of a normal API call to modify its functionality and was very popular among game cheat developers.
+EDRs leveraged API hooking to inspect the arguments of various APIs that could be abused by malware to perform things such as process injection. Our idea was simple: if a process does not have the DLL, it’s likely that it will not get inspected in the same way as a process that does.
 
-How to verify this hypothesis tho? We begun by searching all the processes within a VM with the product installed that did not load the DLL, a command similar to the following was used:
+How to verify this hypothesis, though? We began by searching all the processes within a VM with the product installed that did not load the DLL. A command similar to the following was used:
 
 ```
 tasklist /m /FO CSV | findstr /i /v STRANGETRINITY.DLL```
 ```
 
 
-Specifically the “tasklist /m” enumerated all the processes and the loaded modules, the “/FO CSV” printed the result in CSV format that were subsequently filtered by the “findstr” command. Interestingly, we got a few hits!
+Specifically, the “tasklist /m” enumerated all the processes and the loaded modules, the “/FO CSV” printed the result in CSV format, which was subsequently filtered by the “findstr” command. Interestingly, we got a few hits!
 
 ```
 "smss.exe","324","N/A"
@@ -54,7 +54,7 @@ Specifically the “tasklist /m” enumerated all the processes and the loaded m
 ```
 
 
-Most of the processes in the list had a protection level (PPL) that effectively prevented us from interacting with them in meaningful ways without relying on exploits. However, the STRANGETRINITY.exe process did not have process protection, and was related to the EDR solution itself. We then executed another tasklist command to confirm that indeed the DLL was not being loaded:
+Most of the processes in the list had a protection level (PPL) that effectively prevented us from interacting with them in meaningful ways without relying on exploits. However, the STRANGETRINITY.exe process did not have process protection and was related to the EDR solution itself. We then executed another tasklist command to confirm that, indeed, the DLL was not being loaded:
 
 ```
 tasklist /m /fi "PID eq 6748"
@@ -71,23 +71,23 @@ gdi32full.dll, msvcp_win.dll, ucrtbase.dll,
 ```
 
 
-Interestingly, this process was also running as the current low privileged user account, making it a good candidate for injection. 
+Interestingly, this process was also running as the current low-privileged user account, making it a good candidate for injection. 
 
-After a few trials and errors, the solution that we found to be working the best was to utilise the PPID spoofing technique to create a new process, as if it was being spawned by STRANGETRINITY.EXE. As the injection target, we decided to spawn another instance of STRANGETRINITY.EXE.
+After some trial and error, the solution that we found to be working best was to utilize the PPID spoofing technique to create a new process, as if it was being spawned by STRANGETRINITY.EXE. As the injection target, we decided to spawn another instance of STRANGETRINITY.EXE.
 
-As far as the injection technique that was used, it was a simple CreateRemoteThread injection, in conjunction with a Covenant shellcode. 
+As far as the injection technique that was used, it was a simple CreateRemoteThread injection, in conjunction with Covenant shellcode. 
 
-After the PoC was crafted and executed, we immediately obtained an implant on the test VM. This was already surprising on its own, as we were using a known C2 framework without obfuscation and an extremely basic injection technique. However, the most interesting fact was that it was possible to execute all sorts of post-exploitation TTPs from that process and nothing would get detected. To exemplify, the mimikatz credential dumping DLL was injected in memory without causing any detection. 
+After the PoC was crafted and executed, we immediately obtained an implant on the test VM. This was already surprising on its own, as we were using a known C2 framework without obfuscation and an extremely basic injection technique. However, the most interesting fact was that it was possible to execute all sorts of post-exploitation TTPs from that process, and nothing would get detected. To exemplify, the Mimikatz credential dumping DLL was injected in memory without causing any detection. 
 
-Note that this specific behaviour of ignoring post-ex TTPs was happening only when injected with this exact technique against that specific process. Even if you managed to inject a beacon without causing detection in another unrelated process and tried to run things like mimikatz, your session would get killed.
+Note that this specific behavior of ignoring post-ex TTPs occurred only when injected with this exact technique against that specific process. Even if you managed to inject a beacon without causing detection in another unrelated process and tried to run things like Mimikatz, your session would get killed.
 
-This eventually confirmed our initial hypothesis that the process was indeed whitelisted. Conversations with the vendor and their technical team were extremely useful to understand that this was unintended behaviour and not one of the various injection techniques that simply would fly under the radar regardless.
+This eventually confirmed our initial hypothesis that the process was indeed whitelisted. Conversations with the vendor and their technical team were extremely useful to understand that this was unintended behavior and not one of the various injection techniques that would simply fly under the radar regardless.
 
 
 
-## Proof Of Concept Code
+## Proof of concept code
 
-The following snippet of code is intended as a Proof Of Concept that was used to confirm the issue
+The following snippet of code is intended as a proof of concept that was used to confirm the issue.
 
 ```cpp
 using System;
@@ -281,7 +281,7 @@ namespace GruntInjection
 ## Outro
 To conclude this first post of the saga, we can highlight the fact that these products, although well-structured and composed of high-level technical expertise with broad global success, still have some vulnerabilities. Despite how simple the vulnerability that we showed was, its impact was undeniable. 
 
-Unlike anti-cheat products, which focus their efforts on defending a single or a limited number of processes, when it comes to EDR (Endpoint Detection and Response), the attack surface is much broader. This leads to making choices or assumptions that will be inevitably exploited by attackers.
+Unlike anti-cheat products, which focus their efforts on defending a single or a limited number of processes, when it comes to EDR (Endpoint Detection and Response), the attack surface is much broader. This leads to making choices or assumptions that will inevitably be exploited by attackers.
 In the following chapters, we will demonstrate how it is sometimes possible to attack these solutions in their communication protocol between the agent and tenant, and how it is also feasible to target the individual utilities that these products often keep ready for use in the system where they are installed, in the form of portable executables.
 
 

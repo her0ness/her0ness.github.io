@@ -1,13 +1,11 @@
 ---
-layout: page
+layout: whoami
 title: Whoami
-subtitle: Just an operator
+subtitle: Senior Red Team Engineer
+css:
+  - "/assets/css/stance-whoami.css"
+intro: >-
+  I'm a Senior Red Team Engineer focused on adversary emulation, offensive security engineering, detection-aware tradecraft, and Agentic Engineering.
 ---
 
-My name is Devid,
-
-My core skill set involves emulating real-world cyber attacks through Adversary Simulation and Red Team exercises.
-
-Throughout my experience in the offensive security field, I have participated in and managed several engagements targeting banks, insurance companies, critical infrastructures, and various other businesses.
-
-My primary interest lies in synthesizing and researching new techniques employed by attackers, aiming to enhance the security posture of the companies I work with..
+My work sits at the intersection of offensive and defensive research: simulating real-world adversaries, building and refining offensive capabilities, validating detection and response coverage, and applying AI engineering to enhance internal security workflows.

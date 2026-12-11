@@ -1,0 +1,17 @@
+/* Body typography only. The original headline face and all mono labels stay intact. */
+@font-face{font-family:"IBM Plex Sans";src:url("../fonts/plex/IBMPlexSans_400Regular.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("../fonts/plex/IBMPlexSans_700Bold.woff") format("woff");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("../fonts/plex/IBMPlexSans_400Regular_Italic.woff") format("woff");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("../fonts/plex/IBMPlexSans_700Bold_Italic.woff") format("woff");font-style:italic;font-weight:700;font-display:swap}
+:root{--body-type:"IBM Plex Sans",var(--sans)}
+/* All editorial display titles explicitly retain the existing heading face. */
+.prose{font-family:var(--body-type)}
+.prose :is(h1,h2,h3,h4,h5,h6){font-family:var(--sans)}
+.prose :is(code,pre,kbd,samp){font-family:var(--mono)}
+.publication .prose{font-size:19px;line-height:1.75;color:#d4cbca}
+.publication .prose p,.publication .prose li{letter-spacing:.002em}
+.publication .prose pre,.publication .prose pre code{font-size:13px;font-family:var(--mono)}
+.identity-copy .intro,.detail p:not(.mono),.bottom p,.profile-page .page-content>p,.article-subtitle,.quote,.archive-head p:last-child,.entry p,.about p:not(.mono){font-family:var(--body-type)}
+.identity-copy .intro{font-size:clamp(19px,1.8vw,23px);line-height:1.62}
+.detail p:not(.mono){font-size:19px;line-height:1.7}
+@media(max-width:560px){.publication .prose,.detail p:not(.mono){font-size:17px;line-height:1.72}.publication .prose pre,.publication .prose pre code{font-size:12px}.identity-copy .intro{font-size:18px}}

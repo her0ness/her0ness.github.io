@@ -1,113 +1,28 @@
 ---
-layout: page
+layout: base
 ---
-
+<div class="ambient" aria-hidden="true"><div class="ambient-grid"></div><div class="ambient-orbit orbit-one"></div><div class="ambient-orbit orbit-two"></div><div class="ambient-orbit orbit-three"></div><span class="margin-mark mark-left">ADVERSARIAL STANCE<br>RESEARCH JOURNAL</span><span class="margin-mark mark-right">FIELD / ∅<br>ANOMALY RESEARCH</span></div>
+<main class="wrap" id="main-content"><section class="hero" aria-labelledby="mainTitle"><div class="hero-content"><div class="kicker mono"><span class="tick"></span> Independent research / offensive security</div><h1 id="mainTitle">Adversarial<span class="stance">Stance<i>.</i></span></h1><div class="quote-block"><div class="quote-label mono">Operating principle</div><p class="quote">“{{ page.subtitle | escape }}”</p></div><a class="cta" href="#research">Read the research <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 8h14M5 12h10M5 16h6"/></svg></a><div class="hero-foot mono"><span>{{ site.author | escape }}</span><span>Red teaming</span><span>Security research</span></div></div>
+<div class="visual"><canvas id="anomaly-radar" role="img" aria-label="An illustrative circular radar scanning field displaying an irregular crimson anomaly, with fictional endpoint WS-01, Windows operating system, and an in-memory execution indicator"></canvas><div class="v-label">SCAN / 0x01<br><b>ANOMALY TRACK</b></div><div class="v-bottom"><span class="anomaly-status">ANOMALY DETECTED</span><br><span id="renderMode">ADVERSARY/REALTIME</span></div><div class="caption"><span><span class="visual-caption">Signal distortion / radar study</span></span><button class="pause" id="pause" aria-label="Pause animation">PAUSE II</button></div></div></section>
+<div class="field-divider" aria-hidden="true"><span>ADVERSARIAL RESEARCH</span><i></i><span>ARCHIVE / INDEX</span></div>
+<section class="archive" id="research"><div class="archive-head"><div><p class="section-label mono">/ Research archive</p><h2>Research log<span class="red">.</span></h2><p>Notes from offensive security research and red team operations.</p></div><div class="archive-controls"><label class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" placeholder="Search research…" aria-label="Search research articles"></label></div></div><div class="filters" aria-label="Filter research"><button class="chip active" data-filter="all" aria-pressed="true">All research</button></div><div id="count" class="count" aria-live="polite">{{ site.posts.size }} ENTRIES · NEWEST FIRST</div>
+{% for post in site.posts %}
+{% assign research_category = post.research_category %}
+{% unless research_category %}
+  {% if post.title contains 'EDR' %}{% assign research_category = 'Endpoint security' %}
+  {% elsif post.title contains 'Caddy' %}{% assign research_category = 'Infrastructure' %}
+  {% elsif post.categories.size > 0 %}{% assign research_category = post.categories.first %}
+  {% else %}{% assign research_category = 'Research' %}{% endif %}
+{% endunless %}
+<a class="entry" data-category="{{ research_category | slugify }}" data-label="{{ research_category | escape }}" href="{{ post.url | relative_url }}">
+  <div class="date"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %d" | upcase }}</time><strong>{{ post.date | date: "%Y" }}</strong></div>
+  <div><h3>{{ post.title | strip_html | escape }}</h3>{% if post.subtitle %}<p>{{ post.subtitle | strip_html | escape }}</p>{% endif %}</div>
+  <span class="tag">{{ research_category | escape }}</span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 6h10v12H7zM10 10h4m-4 4h4"/></svg></span>
+</a>
+{% endfor %}
+<div id="empty" class="empty" hidden>No matching research. Try another search or category.</div></section>
+<section class="about" id="about"><div><p class="mono section-label">/ Behind the research</p><h2>{{ site.author | escape }}.</h2></div><div><p>Adversarial Stance is a personal research blog focused on red teaming and offensive security.</p><a class="footlink" href="{{ '/whoami/' | relative_url }}">About me</a></div></section>
 {{ content }}
+</main>
 
-{% assign posts = paginator.posts | default: site.posts %}
-
-<!-- role="list" needed so that `list-style: none` in Safari doesn't remove the list semantics -->
-<ul class="posts-list list-unstyled" role="list">
-  {% for post in posts %}
-  <li class="post-preview">
-    <article>
-
-      {%- capture thumbnail -%}
-        {% if post.thumbnail-img %}
-          {{ post.thumbnail-img }}
-        {% elsif post.cover-img %}
-          {% if post.cover-img.first %}
-            {{ post.cover-img[0].first.first }}
-          {% else %}
-            {{ post.cover-img }}
-          {% endif %}
-        {% else %}
-        {% endif %}
-      {% endcapture %}
-      {% assign thumbnail=thumbnail | strip %}
-
-      {% if site.feed_show_excerpt == false %}
-      {% if thumbnail != "" %}
-      <div class="post-image post-image-normal">
-        <a href="{{ post.url | absolute_url }}" aria-label="Thumbnail">
-          <img src="{{ thumbnail | absolute_url }}" alt="Post thumbnail">
-        </a>
-      </div>
-      {% endif %}
-      {% endif %}
-
-      <a href="{{ post.url | absolute_url }}">
-        <h2 class="post-title">{{ post.title | strip_html }}</h2>
-
-        {% if post.subtitle %}
-          <h3 class="post-subtitle">
-          {{ post.subtitle | strip_html }}
-          </h3>
-        {% endif %}
-      </a>
-
-      <p class="post-meta">
-        {% assign date_format = site.date_format | default: "%B %-d, %Y" %}
-        Posted on {{ post.date | date: date_format }}
-      </p>
-
-      {% if thumbnail != "" %}
-      <div class="post-image post-image-small">
-        <a href="{{ post.url | absolute_url }}" aria-label="Thumbnail">
-          <img src="{{ thumbnail | absolute_url }}" alt="Post thumbnail">
-        </a>
-      </div>
-      {% endif %}
-
-      {% unless site.feed_show_excerpt == false %}
-      {% if thumbnail != "" %}
-      <div class="post-image post-image-short">
-        <a href="{{ post.url | absolute_url }}" aria-label="Thumbnail">
-          <img src="{{ thumbnail | absolute_url }}" alt="Post thumbnail">
-        </a>
-      </div>
-      {% endif %}
-
-      <div class="post-entry">
-        {% assign excerpt_length = site.excerpt_length | default: 50 %}
-        {{ post.excerpt | strip_html | truncatewords: excerpt_length }}
-        {% assign excerpt_word_count = post.excerpt | number_of_words %}
-        {% if post.content != post.excerpt or excerpt_word_count > excerpt_length %}
-          <a href="{{ post.url | absolute_url }}" class="post-read-more">[Read&nbsp;More]</a>
-        {% endif %}
-      </div>
-      {% endunless %}
-
-      {% if site.feed_show_tags != false and post.tags.size > 0 %}
-      <div class="blog-tags">
-        <span>Tags:</span>
-        <!-- role="list" needed so that `list-style: none` in Safari doesn't remove the list semantics -->
-        <ul class="d-inline list-inline" role="list">
-          {% for tag in post.tags %}
-          <li class="list-inline-item">
-            <a href="{{ '/tags' | absolute_url }}#{{- tag -}}">{{- tag -}}</a>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-      {% endif %}
-
-    </article>
-  </li>
-  {% endfor %}
-</ul>
-
-{% if paginator.total_pages > 1 %}
-<ul class="pagination main-pager">
-  {% if paginator.previous_page %}
-  <li class="page-item previous">
-    <a class="page-link" href="{{ paginator.previous_page_path | absolute_url }}">&larr; Newer Posts</a>
-  </li>
-  {% endif %}
-  {% if paginator.next_page %}
-  <li class="page-item next">
-    <a class="page-link" href="{{ paginator.next_page_path | absolute_url }}">Older Posts &rarr;</a>
-  </li>
-  {% endif %}
-</ul>
-{% endif %}
+<script defer src="{{ '/assets/js/anomaly-radar.js' | relative_url }}"></script>

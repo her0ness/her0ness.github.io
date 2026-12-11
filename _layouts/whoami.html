@@ -1,0 +1,25 @@
+---
+layout: base
+---
+<main class="wrap" id="main-content">
+<div class="crumb"><a href="{{ '/' | relative_url }}">Adversarial Stance</a><span>/</span> Whoami</div>
+<section class="identity" aria-labelledby="name">
+<div class="identity-copy">
+<p class="mono kicker"><span class="bar"></span> Senior Red Team Engineer</p>
+<h1 id="name">{{ site.author | split: " " | first | escape }} <span class="last">{{ site.author | split: " " | last | escape }}<b>.</b></span></h1>
+<p class="alias"><span>~/</span>her0ness<span>_</span></p>
+<p class="intro">{{ page.intro | escape }}</p>
+<div class="contact-row">
+<a href="https://github.com/{{ site.social-network-links.github | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg>GitHub</a>
+<a href="https://www.linkedin.com/in/{{ site.social-network-links.linkedin | escape }}/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 11v6m4 0v-6m0 3c0-4 5-4 5 0v3M8 7v1"/></svg>LinkedIn</a>
+<a href="https://x.com/{{ site.social-network-links.twitter | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 4 14 16h-5L0 4h5Zm14 0L5 20"/></svg>X</a>
+</div></div>
+<div class="identity-art"><img src="{{ '/assets/img/identity.svg' | relative_url }}" alt="Abstract fingerprint composed of crimson, irregular signal contours"><div class="scan" aria-hidden="true"></div><div class="art-label mono">IDENTITY STUDY<br><strong>ACCESS / GRANTED</strong></div><div class="art-caption">Adversarial stance<strong>Human behind the research</strong></div></div>
+</section>
+<div class="divider"><span>Background &amp; focus</span><i></i><span>Offensive / defensive research</span></div>
+<section class="details" aria-label="Professional background">
+<article class="detail"><p class="mono">/ Research perspective</p><h2>Offense meets defense.</h2><ul class="focus-list"><li>Adversary emulation</li><li>Offensive security engineering</li><li>Detection-aware tradecraft</li><li>Agentic Engineering</li></ul></article>
+<article class="detail background-copy"><p class="mono">/ Applied research</p><h2>Engineering for security.</h2>{{ content }}</article>
+</section>
+<div class="bottom"><p>Notes from the field, experiments and offensive security research.</p><a class="cta" href="{{ '/' | relative_url }}#research">Explore the research <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 8h14M5 12h10M5 16h6"/></svg></a></div>
+</main>

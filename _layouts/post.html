@@ -1,84 +1,83 @@
 ---
 layout: base
 ---
-
-{% include header.html type="post" %}
-
-<div class="{% if page.full-width %} container-fluid {% else %} container-md {% endif %}">
-  <div class="row">
-    <div class="{% if page.full-width %} col {% else %} col-xl-8 offset-xl-2 col-lg-10 offset-lg-1 {% endif %}">
-
-      {% if page.gh-repo %}
-        {% assign gh_split =  page.gh-repo | split:'/'  %}
-        {% assign gh_user =  gh_split[0]  %}
-        {% assign gh_repo =  gh_split[1]  %}
-
-        <div id="header-gh-btns">
-          {% if page.gh-badge.size > 0 %}
-            {% for badge in page.gh-badge %}
-              {% case badge %}
-                {% when 'star'%}
-                  <iframe src="https://ghbtns.com/github-btn.html?user={{ gh_user }}&repo={{ gh_repo }}&type=star&count=true" frameborder="0" scrolling="0" width="120px" height="20px"></iframe>
-                {% when 'watch'%}
-                  <iframe src="https://ghbtns.com/github-btn.html?user={{ gh_user }}&repo={{ gh_repo }}&type=watch&v=2&count=true" frameborder="0" scrolling="0" width="120px" height="20px"></iframe>
-                {% when 'fork'%}
-                  <iframe src="https://ghbtns.com/github-btn.html?user={{ gh_user }}&repo={{ gh_repo }}&type=fork&count=true" frameborder="0" scrolling="0" width="120px" height="20px"></iframe>
-                {% when 'follow'%}
-                  <iframe src="https://ghbtns.com/github-btn.html?user={{ gh_user }}&type=follow&count=true" frameborder="0" scrolling="0" width="220px" height="20px"></iframe>
-              {% endcase %}
-            {% endfor %}
-          {% endif %}
-        </div>
-      {% endif %}
-
-      {% if page.before-content %}
-        <div class="before-content">
-          {% for file in page.before-content %}
-            {% include {{ file }} %}
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      <article role="main" class="blog-post">
-        {{ content }}
-      </article>
-
-      {% if page.tags.size > 0 %}
-        <div class="blog-tags">
-          <span>Tags:</span>
-          {% for tag in page.tags %}
-            <a href="{{ '/tags' | relative_url }}#{{- tag -}}">{{- tag -}}</a>
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      {% if page.after-content %}
-        <div class="after-content">
-          {% for file in page.after-content %}
-            {% include {{ file }} %}
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      {% if page.social-share %}
-        {% include social-share.html %}
-      {% endif %}
-
-      <div class="post-nav">
-        {% if page.previous.url %}
-        <a class="post-nav-link post-nav-prev" href="{{ page.previous.url | relative_url }}">
-          <span class="post-nav-label">&larr; Previous</span>
-          <span class="post-nav-title">{{ page.previous.title | strip_html | xml_escape }}</span>
-        </a>
-        {% endif %}
-        {% if page.next.url %}
-        <a class="post-nav-link post-nav-next" href="{{ page.next.url | relative_url }}">
-          <span class="post-nav-label">Next &rarr;</span>
-          <span class="post-nav-title">{{ page.next.title | strip_html | xml_escape }}</span>
-        </a>
-        {% endif %}
-      </div>
-      {% include comments.html %}
+{% assign research_category = page.research_category %}
+{% unless research_category %}
+  {% if page.title contains 'EDR' %}{% assign research_category = 'Endpoint security' %}
+  {% elsif page.title contains 'Caddy' %}{% assign research_category = 'Infrastructure' %}
+  {% elsif page.categories.size > 0 %}{% assign research_category = page.categories.first %}
+  {% else %}{% assign research_category = 'Research' %}{% endif %}
+{% endunless %}
+{% assign segments = page.title | split: ' - Part ' %}
+<main class="wrap inner-page dossier publication" id="main-content">
+  <header class="article-header publication-header">
+    <div class="publication-path mono">
+      <a class="crumb" href="{{ '/' | relative_url }}#research">← Research log</a><span>/</span><span>{{ research_category | escape }}</span>
+      <span class="publication-path-right">ADVERSARIAL STANCE / RESEARCH</span>
     </div>
+    <div class="publication-hero">
+      <div class="publication-copy">
+        <p class="document-kicker mono"><span></span> {% if research_category == 'Endpoint security' %}Endpoint research{% else %}{{ research_category | escape }} research{% endif %}</p>
+        <h1 aria-label="{{ page.title | strip_html | escape }}">{% if segments.size > 1 %}{{ segments.first | escape }}<span class="part-title">Part {{ segments.last | strip | escape }}<b>.</b></span>{% else %}{{ page.title | strip_html | escape }}<b>.</b>{% endif %}</h1>
+        {% if page.subtitle %}<p class="article-subtitle">{{ page.subtitle | strip_html | escape }}</p>{% endif %}
+      </div>
+      <div class="publication-art" aria-hidden="true">
+        <svg viewBox="0 0 300 260" role="presentation" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="traceHalo"><stop stop-color="#f45269" stop-opacity=".18"/><stop offset="1" stop-color="#f45269" stop-opacity="0"/></radialGradient><linearGradient id="traceLine" x1="0" x2="1"><stop stop-color="#dd5365" stop-opacity="0"/><stop offset=".5" stop-color="#ff7b88"/><stop offset="1" stop-color="#ed5265" stop-opacity=".04"/></linearGradient></defs>
+          <circle cx="150" cy="127" r="127" fill="url(#traceHalo)"/>
+          <g stroke="#7d444a" stroke-width=".7" opacity=".55"><path d="M22 30h256M22 62h256M22 94h256M22 126h256M22 158h256M22 190h256M22 222h256M38 22v216M70 22v216M102 22v216M134 22v216M166 22v216M198 22v216M230 22v216M262 22v216"/><circle cx="150" cy="127" r="95" stroke-dasharray="2 6"/><circle cx="150" cy="127" r="71"/></g>
+          <g stroke="url(#traceLine)" stroke-linejoin="round"><path d="M12 128H42l11-12 9 23 14-9 13-27 12 50 14-36 11 8 10-57 14 111 14-65 12 17 10-23 13 34 10-15 17 3 12-10 15 9h43" stroke-width="2"/><path d="M14 136h27l12-10 10 22 17-11 13-32 10 60 14-38 15 5 10-63 13 119 14-72 11 22 11-27 15 31 11-17 18 2 12-12 15 14h41" opacity=".2"/></g>
+          <path d="M134 68h16v16m14 80h-16v-16" stroke="#f68291" stroke-width="1"/><circle cx="146" cy="178" r="3" fill="#ffb5bc"/><circle cx="136" cy="68" r="2" fill="#ffb5bc"/>
+          <g fill="#bba0a3" font-family="monospace" font-size="8"><text x="22" y="15">RESEARCH / FIELD NOTES</text><text x="202" y="251" fill="#ee8590">{{ page.date | date: "%Y.%m.%d" }}</text></g>
+        </svg>
+        <span class="art-caption mono">ADVERSARY / ANALYSIS</span>
+      </div>
+    </div>
+    <div class="publication-meta">
+      <div class="publication-meta-item"><span class="mono">Published</span><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%d %b %Y" }}</time></div>
+      <div class="publication-meta-item"><span class="mono">Author</span><strong>{{ page.author | default: site.author | join: ', ' | escape }}</strong></div>
+      <div class="publication-meta-item"><span class="mono">Discipline</span><strong>{{ research_category | escape }}</strong></div>
+      <div class="publication-meta-item"><span class="mono">Reading time</span><strong id="reading-time">—</strong></div>
+    </div>
+    {% if segments.size > 1 %}
+    <nav class="series-nav" aria-label="Attacking an EDR series">
+      <div class="series-label"><span class="mono">Research series</span><strong>{{ segments.first | escape }}</strong></div>
+      <div class="series-parts">
+        {% assign chronological = site.posts | reverse %}
+        {% for item in chronological %}
+        {% assign item_segments = item.title | split: ' - Part ' %}
+        {% if item_segments.size > 1 and item_segments.first == segments.first %}<a href="{{ item.url | relative_url }}" {% if item.url == page.url %}aria-current="page"{% endif %}><span class="mono">Part {{ item_segments.last | strip | escape }}</span><span class="series-indicator" aria-hidden="true"></span></a>{% endif %}
+        {% endfor %}
+      </div>
+    </nav>
+    {% endif %}
+  </header>
+  <div class="reader-grid">
+    <aside class="article-aside">
+      <div class="rail-heading mono"><span class="rail-dot"></span> In this research</div>
+      <nav class="toc" aria-label="Table of contents" hidden>
+        <ol id="toc-list"></ol>
+      </nav>
+      <a class="rail-back mono" href="{{ '/' | relative_url }}#research">← All research</a>
+    </aside>
+    <article class="blog-post prose" id="article-body">
+      <div class="reader-label mono"><span>Research notes</span><i></i><span>Adversarial stance</span></div>
+      {% if page.before-content %}{% for file in page.before-content %}{% include {{ file }} %}{% endfor %}{% endif %}
+      {{ content }}
+      {% if page.after-content %}{% for file in page.after-content %}{% include {{ file }} %}{% endfor %}{% endif %}
+      {% if page.tags.size > 0 %}
+        <div class="post-tags"><span class="mono">Tags</span>{% for tag in page.tags %}<a href="{{ '/tags' | relative_url }}#{{ tag | escape }}">{{ tag | escape }}</a>{% endfor %}</div>
+      {% endif %}
+      {% include comments.html %}
+      {% if page.social-share %}{% include social-share.html %}{% endif %}
+      <div class="document-end mono"><span>End of field notes</span><i></i><a href="#main-content">↑ Top</a></div>
+    </article>
   </div>
-</div>
+  {% if page.previous.url or page.next.url %}
+  <nav class="article-navigation" aria-label="Adjacent articles">
+    {% if page.previous.url %}<a href="{{ page.previous.url | relative_url }}"><span class="mono">← Previous research</span><strong>{{ page.previous.title | strip_html | escape }}</strong></a>{% endif %}
+    {% if page.next.url %}<a href="{{ page.next.url | relative_url }}"><span class="mono">Next research →</span><strong>{{ page.next.title | strip_html | escape }}</strong></a>{% endif %}
+  </nav>
+  {% endif %}
+</main>
+<div class="reading-progress" aria-hidden="true"><span id="progress-bar"></span></div>

@@ -1,33 +1,42 @@
 ---
 layout: base
 ---
-
-{% include header.html type="page" %}
-
-<div class="{% if page.full-width %} container-fluid {% else %} container-md {% endif %}" role="main">
-  <div class="row">
-    <div class="{% if page.full-width %} col {% else %} col-xl-8 offset-xl-2 col-lg-10 offset-lg-1 {% endif %}">
-      {% if page.before-content %}
-        <div class="before-content">
-          {% for file in page.before-content %}
-            {% include {{ file }} %}
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      <div class="page-content">
-        {{ content }}
+<main class="wrap inner-page dossier {% if page.url contains 'whoami' %}profile-page{% else %}general-page{% endif %}" id="main-content">
+  <header class="article-header dossier-header">
+    <div class="dossier-path mono"><a class="crumb" href="{{ '/' | relative_url }}">← Adversarial Stance</a><span class="dossier-slash">/</span><span>{% if page.url contains 'whoami' %}About{% else %}{{ page.title | strip_html | escape }}{% endif %}</span></div>
+    <div class="dossier-identity">
+      <div class="dossier-title">
+        <p class="document-kicker mono"><span></span>{% if page.url contains 'whoami' %}Operator profile{% elsif page.url contains 'tags' %}Research archive{% else %}Adversarial Stance{% endif %}</p>
+        <h1>{{ page.title | strip_html | escape }}<span class="title-mark">.</span></h1>
+        {% if page.subtitle %}<p class="article-subtitle">{{ page.subtitle | strip_html | escape }}</p>{% endif %}
       </div>
-
-      {% if page.after-content %}
-        <div class="after-content">
-          {% for file in page.after-content %}
-            {% include {{ file }} %}
-          {% endfor %}
+      <div class="dossier-signal" aria-hidden="true"><div class="signal-orbit"></div><div class="signal-orbit secondary"></div><div class="signal-cross"></div><span class="signal-label mono">ADVERSARIAL<br><b>STANCE / ∅</b></span></div>
+    </div>
+  </header>
+  <div class="profile-grid">
+    <aside class="profile-aside">
+      {% if page.url contains 'whoami' %}
+        <div class="profile-emblem"><img src="{{ '/assets/img/stance-emblem.svg' | relative_url }}" alt="" width="68" height="68"></div>
+        <span class="mono profile-label">Researcher</span>
+        <strong>{{ site.author | escape }}</strong>
+        <span class="profile-role">Adversary simulation / Red teaming</span>
+        <div class="profile-links">
+          {% if site.social-network-links.github %}<a class="mono" href="https://github.com/{{ site.social-network-links.github | escape }}">GitHub ↗</a>{% endif %}
+          {% if site.social-network-links.linkedin %}<a class="mono" href="https://linkedin.com/in/{{ site.social-network-links.linkedin | escape }}">LinkedIn ↗</a>{% endif %}
+          {% if site.social-network-links.twitter %}<a class="mono" href="https://x.com/{{ site.social-network-links.twitter | escape }}">X ↗</a>{% endif %}
         </div>
+      {% else %}
+        <div class="rail-heading mono"><span class="rail-dot"></span> Site index</div>
+        <a class="rail-back mono" href="{{ '/' | relative_url }}#research">← All research</a>
       {% endif %}
-
+    </aside>
+    <div class="page-content prose">
+      {% if page.url contains 'whoami' %}<div class="profile-intro mono">/ Background &amp; focus</div>{% endif %}
+      {% if page.before-content %}{% for file in page.before-content %}{% include {{ file }} %}{% endfor %}{% endif %}
+      {{ content }}
+      {% if page.after-content %}{% for file in page.after-content %}{% include {{ file }} %}{% endfor %}{% endif %}
       {% include comments.html %}
+      {% if page.url contains 'whoami' %}<div class="profile-actions"><a class="cta" href="{{ '/' | relative_url }}#research">Explore the research <span aria-hidden="true">→</span></a></div>{% endif %}
     </div>
   </div>
-</div>
+</main>

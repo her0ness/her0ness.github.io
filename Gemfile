@@ -1,9 +1,4 @@
 # frozen_string_literal: true
-
 source "https://rubygems.org"
-
-gemspec
-
-# Windows timezone support
-gem "tzinfo", "~> 2.0"
-gem "tzinfo-data", platforms: [:mingw, :mswin, :x64_mingw, :jruby]
+gem "github-pages", group: :jekyll_plugins
+gem "webrick", "~> 1.8"

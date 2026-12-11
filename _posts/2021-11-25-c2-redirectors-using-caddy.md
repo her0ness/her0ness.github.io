@@ -1,6 +1,6 @@
 ---
 layout: post
-title: Caddy as redirector for Red Team Operations	
+title: Caddy as a redirector for red team operations
 subtitle: Using Caddy to spin up fast and reliable C2 redirectors.
 #image: /img/tortellinicaddy.jpg
 published: true
@@ -10,45 +10,46 @@ author:
 ---
 ### Giving Caddy redirectors some love
 
-The consultant's life is a difficult one. New business, new setup and sometimes you gotta do everything in a hurry. We are not a top notch security company with a fully automated infra. We are poor, rookies and always learning from the best.
+The consultant's life is a difficult one. New business, new setup, and sometimes you gotta do everything in a hurry. We are not a top-notch security company with a fully automated infra. We are poor, rookies, and always learning from the best.
 
-We started by reading several blogposts that can be found on the net, written by people much more experienced than us, realizing that redirectors are almost always based on apache and nginx, which are great solutions! but we wanted to explore other territories...
+We started by reading several blog posts that can be found on the net, written by people much more experienced than us, realizing that redirectors are almost always based on Apache and NGINX, which are great solutions! But we wanted to explore other territories...
 
-just to name a few:
+Just to name a few:
 
 - [https://www.praetorian.com/blog/praetorians-approach-to-red-team-infrastructure/](https://www.praetorian.com/blog/praetorians-approach-to-red-team-infrastructure/)
 - [https://www.mdsec.co.uk/2020/02/testing-your-redteam-infrastructure/](https://www.mdsec.co.uk/2020/02/testing-your-redteam-infrastructure/)
 - [https://www.netspi.com/blog/technical/adversary-simulation/modern-red-team-infrastructure/](https://www.netspi.com/blog/technical/adversary-simulation/modern-red-team-infrastructure/)
 - [https://bluescreenofjeff.com/2017-12-05-designing-effective-covert-red-team-attack-infrastructure/](https://bluescreenofjeff.com/2017-12-05-designing-effective-covert-red-team-attack-infrastructure/)
 
-and many others...
+And many others...
 
-despite the posts described above that are seriously top notch level, we decided to proceed taking inspiration from our fellow countryman Marcello aka byt3bl33d3r which came to the rescue!
+Despite the posts described above that are seriously top-notch, we decided to proceed by taking inspiration from our fellow countryman Marcello aka byt3bl33d3r, who came to the rescue!
 
 - [https://byt3bl33d3r.substack.com/p/taking-the-pain-out-of-c2-infrastructure](https://byt3bl33d3r.substack.com/p/taking-the-pain-out-of-c2-infrastructure)
 
-As you can see from his post, Marcello makes available to us mere mortals a quick configuration, which prompted us to want to deepen the argument
+As you can see from his post, Marcello makes available to us mere mortals a quick configuration, which prompted us to want to explore the topic in greater depth.
 
-### Why Caddy Server ?
+### Why Caddy Server?
+{: #why-caddy-server-}
 
-Caddy was born as an opensource webserver specifically created to be easy to use and safe. it is written in go and runs on almost every platform.
+Caddy was born as an open-source web server specifically created to be easy to use and safe. It is written in Go and runs on almost every platform.
 
-The added value of Caddy is the automatic system that supports the ability to generate and renew certificates automatically through let's encrypt with basically no effort at all.
+The added value of Caddy is the automatic system that supports the ability to generate and renew certificates automatically through Let's Encrypt with basically no effort at all.
 
-Another important factor is the configurative side that is very easy to understand and more minimalist, just what we need!
-
-
+Another important factor is the configuration that is very easy to understand and more minimalist, just what we need!
 
 
-### Let's Configure!
+
+
+### Let's configure!
 [![1]({{site.baseurl}}/assets/img/01.jpg)]({{site.baseurl}}/assets/img/01.jpg)
 
 
-do you remember byt3bl33d3r's post listed just above ? (Of course, you wrote it 4 lines higher..) let's take a cue from it!
+Do you remember byt3bl33d3r's post listed just above? (Of course, you wrote it 4 lines higher...) Let's take a cue from it!
 
-First of all let's install Caddy Server with the following commands:
+First of all, let's install Caddy Server with the following commands:
 
-(We are installing it on a AWS EC2 instance)
+(We are installing it on an AWS EC2 instance)
 
 ```bash
 sudo yum update
@@ -60,19 +61,19 @@ yum copr enable @caddy/caddy
 yum install caddy
 ```
 
-Once installed, let's go under `/opt` and create a folder named `/caddy` or whatever you like
+Once installed, let's go under `/opt` and create a folder named `/caddy` or whatever you like.
 
-And inside create the  `Caddyfile`
+And inside, create the `Caddyfile`.
 
-At this point let's populate the`/caddy` with our own `Caddyfile` and relative folder structure and configurations
+At this point, let's populate `/caddy` with our own `Caddyfile` and relative folder structure and configurations.
 
 To make things clearer, here we have a tree of the structure we are going to implement:
 
 1. The actual `Caddyfile`
-1. The `filters` folder, which will contain our countermeasures and defensive mechanisms ( wtf are you talking about there is a bunch of crap inside here)
-1. the `sites` folder, which will contain the domains for our red team operation and relative logfiles
-1. the `upstreams` folder, which will contain the entire upstreams part
-1. the `www` folder, which will contain the sites if we want to farm a categorization for our domains, like hosting a custom index.html or simply clone an exsiting one because we are terrible individuals.
+1. The `filters` folder, which will contain our countermeasures and defensive mechanisms (WTF are you talking about? There is a bunch of crap inside here)
+1. The `sites` folder, which will contain the domains for our red team operation and relative log files
+1. The `upstreams` folder, which will contain the entire upstreams part
+1. The `www` folder, which will contain the sites if we want to farm a categorization for our domains, like hosting a custom index.html or simply clone an existing one because we are terrible individuals.
 
 ```
 .
@@ -94,9 +95,9 @@ To make things clearer, here we have a tree of the structure we are going to imp
     └── cdn.aptortellini.cloud
         └── index.html
 ```
-### CADDYFILE
+### Caddyfile
 
-This is the default configuration file for Caddy
+This is the default configuration file for Caddy.
 
 ```
 # This are the default ports which instruct caddy to respond where all other configuration are not matched
@@ -117,15 +118,15 @@ import sites/*.caddy
 ```
 [![2]({{site.baseurl}}/assets/img/02.jpg)]({{site.baseurl}}/assets/img/02.jpg)
 
-We decided to keep the Caddyfile as clean as possible, spending some more time structuring and modulating the `.caddy` files
+We decided to keep the Caddyfile as clean as possible, spending some more time structuring and modulating the `.caddy` files.
 
-### FILTERS folder
+### Filters folder
 
-This folder contain all basic configuration for the web server, for example:
+This folder contains all basic configuration for the web server, for example:
 
-* list of IP to block
-* list of User Agents (UA) to block
-* default implementation of security headers
+* List of IPs to block
+* List of user agents (UA) to block
+* Default implementation of security headers
 
 ##### bad_ips.caddy
 
@@ -133,15 +134,15 @@ This folder contain all basic configuration for the web server, for example:
 remote_ip mal.ici.ous.ips
 ```
 
-Still incomplete but usable list we crafted can be found here: https://github.com/her0ness/av-edr-urls/blob/main/AV-EDR-Netblocks
+The still-incomplete but usable list we crafted can be found here: https://github.com/her0ness/av-edr-urls/blob/main/AV-EDR-Netblocks
 
 ##### bad_ua.caddy
-This will block all User-Agent we don't want to visit our domain.
+This will block all user agents we don't want to visit our domain.
 ```
 header User-Agent curl*
 header User-Agent *bot*
 ```
-A very well done bad_ua list can be found, for example, here: https://github.com/mitchellkrogza/nginx-ultimate-bad-bot-blocker/blob/master/_generator_lists/bad-user-agents.list
+A very well-done bad_ua list can be found, for example, here: https://github.com/mitchellkrogza/nginx-ultimate-bad-bot-blocker/blob/master/_generator_lists/bad-user-agents.list
 
 ##### headers_standard.caddy
 
@@ -170,15 +171,15 @@ Referrer-Policy no-referrer-when-downgrade
 # Do not allow to cache the response
 Cache-Control no-cache
 ```
-We decided to hardly customize the response `Server` header to mislead any detection based on response headers.
+We decided to heavily customize the response `Server` header to mislead any detection based on response headers.
 
-### SITES folder
+### Sites folder
 
-You may see this folder similar to `sites-available` and `sites-enabled` in nginx; where you store the whole host configuration.
+You may see this folder as similar to `sites-available` and `sites-enabled` in NGINX, where you store the whole host configuration.
 
 #### Example front-end redirector (cdn.aptortellini.cloud.caddy)
 
-From our experience ( false, we are rookies) this file should contain a single host because we have decided to uniquely identify each individual host, but feel free to add as many as you want, You messy!
+From our experience (false, we are rookies), this file should contain a single host because we have decided to uniquely identify each individual host, but feel free to add as many as you want. You messy!
 
 ```
 https://cdn.aptortellini.cloud {
@@ -203,9 +204,9 @@ https://cdn.aptortellini.cloud {
 }
 ```
 
-#### UPSTREAMS folder
+#### Upstreams folder
 
-the file contains the entire upstream part, the inner part of the reverse proxy has been voluntarily detached because it often requires individual ad-hoc configurations
+The file contains the entire upstream part, the inner part of the reverse proxy has been voluntarily detached because it often requires individual ad hoc configurations.
 
 
 
@@ -213,9 +214,9 @@ the file contains the entire upstream part, the inner part of the reverse proxy 
 
 ```Handle Directive```: Evaluates a group of directives mutually exclusively from other `handle` blocks at the same level of nesting.
 
-The `handle` directive is kind of similar to the `location` directive from nginx config: the first matching `handle` block will be evaluated. Handle blocks can be nested if needed.
+The `handle` directive is kind of similar to the `location` directive from NGINX config: the first matching `handle` block will be evaluated. Handle blocks can be nested if needed.
 
-To make things more comprehensive, here we have the sample of `http-get` block adopted in the Cobalt Strike malleable profile:
+To make things more comprehensive, here we have a sample of the `http-get` block adopted in the Cobalt Strike malleable profile:
 
 [![3]({{site.baseurl}}/assets/img/03.jpg)]({{site.baseurl}}/assets/img/03.jpg)
 
@@ -259,9 +260,9 @@ To make things more comprehensive, here we have the sample of `http-get` block a
 }
 ```
 
-#### REVERSE PROXY folder
+#### Reverse proxy folder
 
-The reverse proxy directly instruct the https stream connection to forward the request to the teamserver if the rules above are respected.
+The reverse proxy directly instruct the HTTPS stream connection to forward the request to the teamserver if the rules above are respected.
 
 #### Cobalt Strike redirector to HTTPS endpoint
 
@@ -285,17 +286,17 @@ reverse_proxy https://<cobalt_strike_endpoint> {
 ```
 #### WWW
 
- This folder is reserved if you want to put a website in here and manually categorize it
+ This folder is reserved if you want to put a website in here and manually categorize it.
  
- Or..
+ Or...
  
- take a cue from those who do things better than we do:
+ Take a cue from those who do things better than we do:
  
  https://github.com/mdsecactivebreach/Chameleon
  
 #### Starting Caddy
 
-Once started, caddy will automatically obtain the SSL certificate. Remember to start Caddy in the same folder where you placed your `Caddyfile`!
+Once started, Caddy will automatically obtain the SSL certificate. Remember to start Caddy in the same folder where you placed your `Caddyfile`!
 
 ```bash
 sudo caddy start
@@ -303,19 +304,19 @@ sudo caddy start
 
 [![4]({{site.baseurl}}/assets/img/04.jpg)]({{site.baseurl}}/assets/img/04.jpg)
 
-To reload the configuration, you can just run the following command in the root configuration folder of Caddy
+To reload the configuration, you can just run the following command in the root configuration folder of Caddy:
 
 ```bash
 sudo caddy reload
 ```
-#### Getting a CS Beacon
+#### Getting a CS beacon
 
-Everything worked as expected and the beacon is obtained
+Everything worked as expected, and the beacon is obtained.
 
 [![5]({{site.baseurl}}/assets/img/05.jpg)]({{site.baseurl}}/assets/img/05.jpg)
 
 ### A final thought
 
-This blogpost is just the beginning of a series focused on making infrastructures for offensive security purposes, in the upcoming months we will expand the section with additional components.
+This blog post is just the beginning of a series focused on making infrastructures for offensive security purposes. In the upcoming months we will expand the section with additional components.
 
-With this we just wanted to try something we never tried before, and we know there are multiple ways to expand the configuration or make it even better, so,  if you are not satisfied with what we just wrote, feel free to offend us: we won't take it personally, promise.
+With this, we just wanted to try something we never tried before, and we know there are multiple ways to expand the configuration or make it even better, so if you are not satisfied with what we just wrote, feel free to offend us: we won't take it personally, promise.

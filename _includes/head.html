@@ -24,6 +24,7 @@
   {% endcapture %}
 
   <title>{{ title }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/stance-emblem.svg' | relative_url }}">
 
   {% if site.author %}
   <meta name="author" content="{{ site.author }}">
@@ -56,6 +57,14 @@
     {% for css in layout.common-css %}
       <link rel="stylesheet" href="{{ css | relative_url }}">
     {% endfor %}
+  {% endif %}
+
+  {% unless page.layout == 'home' %}
+    <link rel="stylesheet" href="{{ '/assets/css/stance-reader.css' | relative_url }}">
+  {% endunless %}
+
+  {% if page.layout == 'post' %}
+    <link rel="stylesheet" href="{{ '/assets/css/stance-publication.css' | relative_url }}">
   {% endif %}
 
   {% if site.site-css %}
@@ -135,6 +144,8 @@
   <meta name="twitter:image" content="{{ img | absolute_url }}">
   {% endif %}
 
+
+  <link rel="stylesheet" href="{{ '/assets/css/stance-body-type.css' | relative_url }}">
 
   {% if page.head-extra %}
     {% for file in page.head-extra %}

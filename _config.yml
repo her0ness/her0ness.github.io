@@ -10,7 +10,7 @@
 ############################
 
 # Name of website
-title: Blog
+title: Adversarial Stance
 
 # Your name to show in the footer
 author: Devid Lana
@@ -21,9 +21,6 @@ author: Devid Lana
 
 navbar-links:
   About Me: "whoami"
-  The Collective: "https://aptw.tf/about/"
- # Resources:
- #   - Advanced Persistent Tortellini: "https://aptw.tf/about/"
 ################
 # --- Logo --- #
 ################
@@ -79,7 +76,7 @@ social-network-links:
 
 # If you want your website to generate an RSS feed, provide a description
 # The URL for the feed will be https://<your_website>/feed.xml
-rss-description: This website is a virtual proof that I'm awesome
+rss-description: Independent research on offensive security and red team operations.
 
 ###########################
 # --- General options --- #
@@ -145,7 +142,7 @@ footer-hover-col: "#ff6b8a"
 #page-img: "/assets/img/bgimage.png"
 
 # Suggest a colour for mobile browsers to use as the browser's theme. This is only supported by a few mobile browsers.
-#mobile-theme-col: "#0085A1"
+mobile-theme-col: "#0a0909"
 
 # For any extra visual customization, you can include additional CSS files in every page on your site. List any custom CSS files here
 #site-css:
@@ -185,7 +182,6 @@ timezone: "Europe/Rome"
 markdown: kramdown
 highlighter: rouge
 permalink: /:year-:month-:day-:title/
-paginate: 5
 
 kramdown:
   input: GFM
@@ -216,9 +212,12 @@ exclude:
   - README.md
   - screenshot.png
   - docs/
+  - DEPLOYMENT.md
+  - .gitignore
+  - vendor/
+  - .bundle/
 
 plugins:
-  - jekyll-paginate
   - jekyll-sitemap
 
 # Beautiful Jekyll / Dean Attali
